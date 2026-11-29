@@ -19,8 +19,9 @@
 <form class="barre" id="choix">
   <b>Troupes en campagne</b>
   <label>Couleur <select name="couleur"><option value="#3b6fd1">Bleu</option><option value="#c0392b">Rouge</option><option value="#2e8b57">Vert</option><option value="#d4a017">Jaune</option></select></label>
+  <label>Régiments <select name="regiments"><option value="">Réguliers</option><option value="garde">La Garde</option><option value="part">Un tiers de Garde</option><option value="ecosse">Highlanders</option><option value="pologne">Uhlans et hussards ailés</option><option value="russie">Cosaques</option><option value="ottomans">Janissaires et sipahis</option><option value="amerique">Guerriers des Bois et des Plaines</option><option value="inde">Cipayes, cavaliers et fusées de Mysore</option></select></label>
 </form>
-<p class="note">maillageTroupe (lib 2.32.0) : une armée de la carte de campagne en 6 à 12 figurines d’après ce qu’elle compte (infanterie de ligne, tirailleurs, cavalerie, artillerie), au repos en carré au bivouac ou en colonne courte qui marche au pas ; drapeau du camp. Une rangée par palier (1700 → 1832).</p>
+<p class="note">maillageTroupe (lib 2.32.0) : une armée de la carte de campagne en 6 à 12 figurines d’après ce qu’elle compte (infanterie de ligne, tirailleurs, cavalerie, artillerie), au repos en carré au bivouac ou en colonne courte qui marche au pas ; drapeau du camp. Une rangée par palier (1700 → 1832). « Régiments » (lib 2.35.0, genres) : les tenues propres de la Garde et des régiments nationaux de web_conquete.</p>
 <p class="aide">Glisser : déplacer · clic droit ou Maj : tourner · molette : zoom</p>
 <script type="module">
 import { THREE, scene, cam, camera, apresCamera } from '../../lib/rendu/scene.js';
@@ -37,13 +38,15 @@ const VARIANTES = [
   { nom: 'Cavalerie et canons', txt: 'cavalerie et artillerie, en marche', armes: { cav: 800, art: 200 }, marche: true },
   { nom: 'Qualité légère', txt: 'l’armée complète en marche, 6 figurines', armes: COMPLETE, marche: true, leger: true },
 ];
+const REGIMENTS = { garde: { inf: 'garde', cav: 'garde' }, part: { inf: { garde: 0.3 }, cav: { garde: 0.5 } }, ecosse: { inf: 'highlander' }, pologne: { cav: { uhlan: 0.5, aile: 0.5 } },
+  russie: { cav: 'cosaque' }, ottomans: { inf: 'janissaire', cav: 'turban' }, amerique: { leg: 'guerrier', cav: 'guerrier' }, inde: { inf: 'turban', cav: 'turban', art: 'fusees' } };
 const PAS = 2.6, SOL = 0x84c450, groupe = new THREE.Group(), etiq = document.getElementById('etiquettes'), f = document.getElementById('choix');
 let poses = [];
 scene.add(groupe);
 function afficher() {
   for (const o of [...groupe.children]) o.userData.troupe ? jeterTroupe(o) : jeter(o);
   etiq.textContent = ''; poses = [];
-  const couleur = f.couleur.value;
+  const couleur = f.couleur.value, genres = REGIMENTS[f.regiments.value];
   VARIANTES.forEach((v, c) => { const el = document.createElement('span'); el.className = 'titre'; el.textContent = v.nom; el.title = v.txt; etiq.append(el); poses.push({ el, p: new THREE.Vector3(c * PAS, 0, -PAS * 0.75) }); });
   PALIERS.forEach((P, r) => {
     const el = document.createElement('span'); el.className = 'titre'; el.textContent = P.date; etiq.append(el);
@@ -52,7 +55,7 @@ function afficher() {
       const x = c * PAS, z = r * PAS, T = lot();
       put(T, cyl(1.2, 1.24, 0.16, 6), SOL, 0, -0.08, 0, 0, 0);
       fige(T, groupe).position.set(x, 0, z);
-      const m = maillageTroupe({ couleur, palier: r, armes: v.armes, marche: !!v.marche, leger: !!v.leger });
+      const m = maillageTroupe({ couleur, palier: r, armes: v.armes, marche: !!v.marche, leger: !!v.leger, genres });
       m.position.set(x, 0, z); m.rotation.y = v.marche ? 0.6 : 0.3; m.userData.avance = !!v.marche;
       groupe.add(m);
     });
@@ -67,8 +70,9 @@ climat.nuages = 0;  // vue de loin, les nuages passent devant les troupes
 f.addEventListener('change', afficher);
 afficher();
 Object.assign(cam, { l: 4 * PAS, h: 6 * PAS, x: 2 * PAS, z: 2.5 * PAS, cible: 15, d: 15, lacet: 0, auto: false });
-// ?vue=colonne,rangée : de tout près sur une case (captures)
-const vue = new URLSearchParams(location.search).get('vue')?.split(',').map(Number);
+// ?vue=colonne,rangée : de tout près sur une case (captures) ; ?regiments=garde : les tenues propres
+const q = new URLSearchParams(location.search), vue = q.get('vue')?.split(',').map(Number);
+if (q.get('regiments') in REGIMENTS) { f.regiments.value = q.get('regiments'); afficher(); }
 if (vue) Object.assign(cam, { x: vue[0] * PAS, z: vue[1] * PAS, cible: 3, d: 3 });
 </script>
 </body>
