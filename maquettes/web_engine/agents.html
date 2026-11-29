@@ -26,7 +26,7 @@
   <button type="button" id="grille">Tous les agents</button>
   <span class="groupe" id="missions"></span>
 </form>
-<p class="note">maillageAgent (lib 2.34.0) : dans chaque case, l’agent au repos (il regarde alentour, ajuste son chapeau ; le prêtre bénit), en marche, puis caché (silhouette translucide, œil barré) ; socle aux couleurs du camp, le niveau en étoiles. sceneMission : un bouton par scène, ✓ réussie, ✗ manquée (la mission de l’agent bleu… ou de la couleur choisie).</p>
+<p class="note">maillageAgent (lib 2.34.0) : dans chaque case, l’agent au repos (il regarde alentour, ajuste son chapeau ; le prêtre bénit), en marche, puis caché (silhouette translucide, œil barré) ; socle aux couleurs du camp, le niveau en étoiles. sceneMission : un bouton par scène, ✓ réussie, ✗ manquée (la mission de l’agent bleu… ou de la couleur choisie) ; aussi inciter, voler une technologie, poste à l’université, dénoncer, expulsion.</p>
 <p class="aide">Glisser : déplacer · clic droit ou Maj : tourner · molette : zoom</p>
 <script type="module">
 import { THREE, scene, cam, camera, apresCamera } from '../../lib/rendu/scene.js';
@@ -38,7 +38,7 @@ import { climat } from '../../lib/rendu/vie.js';
 
 const NOMS = { espion: 'Espion', gentilhomme: 'Gentilhomme', pretre: 'Prêtre', diplomate: 'Diplomate' };
 const EPOQUES = [['ancien', '1700'], ['lumieres', 'Lumières'], ['empire', 'Empire'], ['industrie', 'Industrie']];
-const MISSIONS = { duel: 'Duel', sabotage: 'Sabotage', assassinat: 'Assassinat', espionnage: 'Espionnage', apaisement: 'Apaisement', diplomate: 'Diplomate reçu', pris: 'Agent pris' };
+const MISSIONS = { duel: 'Duel', sabotage: 'Sabotage', assassinat: 'Assassinat', espionnage: 'Espionnage', apaisement: 'Apaisement', diplomate: 'Diplomate reçu', pris: 'Agent pris', inciter: 'Inciter', voler_tech: 'Voler une technologie', universite: 'Poste à l’université', denoncer: 'Dénoncer', expulsion: 'Expulsion' };
 const AUTRE = { '#3b6fd1': '#c0392b', '#c0392b': '#3b6fd1', '#2e8b57': '#d4a017', '#d4a017': '#2e8b57' };
 const PAS = 1.3, SOL = 0x84c450, SCENE = new THREE.Vector3(1.5 * PAS, 0, 4.7 * PAS);
 const groupe = new THREE.Group(), etiq = document.getElementById('etiquettes'), f = document.getElementById('choix');

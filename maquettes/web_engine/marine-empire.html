@@ -41,6 +41,7 @@
     <button type="button" data-voir="sortie">Sortie de la vue</button>
     <button type="button" data-voir="entree">Entrée dans la vue</button>
     <button type="button" data-voir="departs">Départ non suivi (departs)</button>
+    <button type="button" data-voir="interception">Interception d’un cabotage</button>
   </span>
   <span class="groupe">Bataille :
     <button type="button" data-phase="approche">1. Approche</button>
@@ -55,12 +56,12 @@
 <script type="module">
 // Une mer d'essai bâtie ici (côte à l'ouest avec un port, deux îles, haute mer à l'est et au sud), passée au vrai pipeline
 // (plateau.js, monde.js, marine.js) ; seuls les champs nouveaux de l'état (comptoirs, routes_mer, sorties, ordres des flottes)
-// et les fonctions abordageCorsaire, sceneNavale, departFlotte et le rapport de jouerMoisMarine (arrivees, departs, mouvements qui sortent de
+// et les fonctions abordageCorsaire, sceneNavale, sceneInterception, departFlotte et le rapport de jouerMoisMarine (arrivees, departs, mouvements qui sortent de
 // la fenêtre ou y entrent) sont mis en scène par les boutons ; un phare sur la côte (bâtiment de monde.js) éclaire la mer la nuit.
 import { cam, posCase, viser } from '../../lib/rendu/scene.js';
 import * as plateau from '../../lib/rendu/plateau.js';
 import { initMonde, synchroniser } from '../../lib/rendu/monde.js';
-import { majMarine, jouerMoisMarine, abordageCorsaire, sceneNavale } from '../../lib/rendu/marine.js';
+import { majMarine, jouerMoisMarine, abordageCorsaire, sceneNavale, sceneInterception } from '../../lib/rendu/marine.js';
 import { appliquerMeteo, forcerHeure } from '../../lib/rendu/meteo.js';
 import { TECHS_PALIER } from '../../lib/rendu/modeles.js';
 
@@ -203,6 +204,12 @@ const VOIR = {
     jouerMoisMarine({ departs: [{ case: ic(20, 9), proprio: 1, navires: { vaisseau: 1, fregate: 2 }, vers: [1, 0.2], armee: 800 }] }, E);
     note.textContent = 'Rapport du mois, departs : une flotte anglaise que le jeu ne suit plus (absente de etat.flottes) gagne la balise de l’Amérique et s’efface (departFlotte).';
   },
+  interception() {
+    const c = ic(cote(13) + 1, 13);
+    voirCase(c, 6);
+    sceneInterception({ case: c, proprio: 1, navires: { fregate: 1, corvette: 1 }, armee: { proprio: 0, effectif: 3000, perdus: 1100 } });
+    note.textContent = 'Interception (sceneInterception) : une armée française en cabotage (ses chaloupes) surprise par une flotte anglaise ; trois bordées, deux chaloupes coulent (1 100 hommes perdus sur 3 000), les autres rebroussent chemin vers la côte.';
+  },
   arrivee() {
     voirCase(ic(15, 14), 9);
     etat.arrivee = false; appliquer();
@@ -241,7 +248,7 @@ f.epoque.addEventListener('change', () => { if (phaseEnCours) bataille(phaseEnCo
 appliquer();
 const p0 = posCase(ic(13, 9));
 Object.assign(cam, { l: Math.sqrt(3) * L, h: 1.5 * H, x: p0.x, z: p0.z, cible: 30, d: 30, auto: false });
-const q = new URLSearchParams(location.search).get('voir');  // ?voir=comptoirs, routes, loin, phare, corsaire, depart, arrivee, baltique, sortie, entree, departs, ou une phase de bataille
+const q = new URLSearchParams(location.search).get('voir');  // ?voir=comptoirs, routes, loin, phare, corsaire, depart, arrivee, baltique, sortie, entree, departs, interception, ou une phase de bataille
 if (VOIR[q]) VOIR[q](); else if (PHASES[q]) bataille(q);
 </script>
 </body>
